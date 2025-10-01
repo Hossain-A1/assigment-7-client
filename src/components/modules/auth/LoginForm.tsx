@@ -38,9 +38,7 @@ export const LoginForm = () => {
   });
 
   const onSubmit = async (data: LoginFormValues) => {
-    const result = await signIn(data);
-
-    console.log(result);
+    await signIn(data);
   };
 
   return (
@@ -54,7 +52,6 @@ export const LoginForm = () => {
         </h1>
 
         <div className='grid gap-6'>
-          {/* Email */}
           <FormField
             control={form.control}
             name='email'
@@ -69,7 +66,6 @@ export const LoginForm = () => {
             )}
           />
 
-          {/* Password */}
           <FormField
             control={form.control}
             name='password'
@@ -84,7 +80,6 @@ export const LoginForm = () => {
             )}
           />
 
-          {/* Submit */}
           <Button type='submit' className='w-full'>
             Login
           </Button>

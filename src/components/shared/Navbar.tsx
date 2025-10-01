@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
+import { ModeToggle } from "../theme/ModeToggle";
+import { usePathname } from "next/navigation";
 
 type User = {
   id: string;
@@ -27,40 +29,69 @@ type NavbarProps = {
   onLogout?: () => void;
 };
 
+const navLinks = [
+  {
+    label: "About",
+    href: "/about",
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+  },
+  {
+    label: "Blogs",
+    href: "/blogs",
+  },
+  {
+    label: "Contact",
+    href: "/contact",
+  },
+];
+
 export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
+  const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-50 border-b border-white/20 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 backdrop-blur-md shadow-lg">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className=' px-2 h-20  lg:px-20 mx-auto sticky top-0 z-50 bg-background backdrop-blur-md shadow-md border-b border-gray-100'>
+      <div className='mx-auto h-full  px-4 sm:px-6 lg:px-8'>
+        <div className='flex items-center justify-between h-full'>
           {/* Left: Brand */}
-          <Link href="/" className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-white/20 flex items-center justify-center text-white font-bold shadow-md">
-              <span className="sr-only">Logo</span>
-              <span className="text-lg">P</span>
+          <Link href='/' className='flex items-center gap-3'>
+            <div className='relative w-10 h-10 rounded-lg overflow-hidden bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md'>
+              <span className='sr-only'>Logo</span>
+              <span className='text-lg'>P</span>
             </div>
-            <div className="hidden sm:block text-white">
-              <h1 className="text-lg font-semibold leading-none">
+            <div className='hidden sm:block text-foreground'>
+              <h1 className='text-lg font-semibold leading-none'>
                 Moh Hossain
               </h1>
-              <p className="text-xs text-white/80">Portfolio</p>
+              <p className='text-xs text-gray-500'>Portfolio</p>
             </div>
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden md:flex items-center space-x-1">
-            <NavLink href="/about">About</NavLink>
-            <NavLink href="/projects">Projects</NavLink>
-            <NavLink href="/blogs">Blogs</NavLink>
-            <NavLink href="/contact">Contact</NavLink>
+          <nav className='hidden md:flex items-center gap-4 uppercase'>
+            {navLinks.map((link) => (
+              <Link
+                className={`px-3 py-1.5 font-medium rounded hover:bg-accent ${
+                  pathname === link.href
+                    ? "text-chart-5 bg-accent  transition-all duration-300"
+                    : ""
+                }`}
+                key={link.label}
+                href={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-1">
+          <div className='flex items-center gap-2'>
             {/* Desktop Auth/Profile */}
-            <div className="flex items-center gap-3">
+            <div className='flex items-center gap-3'>
               {!user ? (
-                <Link href="/login">
-                  <Button className="bg-white text-indigo-600 hover:bg-white/90 shadow">
+                <Link href='/login'>
+                  <Button className='bg-indigo-600 text-white hover:bg-indigo-700 shadow'>
                     Owner login
                   </Button>
                 </Link>
@@ -68,11 +99,11 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      className="flex items-center gap-2 text-white hover:bg-white/20"
+                      variant='ghost'
+                      size='icon'
+                      className='flex items-center gap-2 text-gray-700 hover:bg-gray-100'
                     >
-                      <div className="w-9 h-9 rounded-full overflow-hidden bg-white/30 flex items-center justify-center text-sm font-medium text-white">
+                      <div className='w-9 h-9 rounded-full overflow-hidden bg-indigo-100 flex items-center justify-center text-sm font-medium text-indigo-600'>
                         {user.avatarUrl ? (
                           <Image
                             src={user.avatarUrl}
@@ -88,23 +119,23 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                           </span>
                         )}
                       </div>
-                      <span className="hidden sm:block text-sm">
+                      <span className='hidden sm:block text-sm font-medium'>
                         {user.name ?? user.email}
                       </span>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align='end'>
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard">Dashboard</Link>
+                      <Link href='/dashboard'>Dashboard</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href="/profile">Profile</Link>
+                      <Link href='/profile'>Profile</Link>
                     </DropdownMenuItem>
                     {user.role === "ADMIN" && (
                       <DropdownMenuItem asChild>
-                        <Link href="/admin">Admin</Link>
+                        <Link href='/admin'>Admin</Link>
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
@@ -114,23 +145,37 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+              {/* Theme toggle */}
+              <ModeToggle />
             </div>
 
             {/* Mobile Menu */}
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/20">
-                  <Menu className="h-6 w-6" />
-                  <span className="sr-only">Open menu</span>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  className='md:hidden text-gray-700 hover:bg-gray-100'
+                >
+                  <Menu className='h-6 w-6' />
+                  <span className='sr-only'>Open menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-64">
-                <nav className="flex flex-col space-y-2 mt-4">
-                  <MobileLink href="/about">About</MobileLink>
-                  <MobileLink href="/projects">Projects</MobileLink>
-                  <MobileLink href="/blogs">Blogs</MobileLink>
-                  <MobileLink href="/contact">Contact</MobileLink>
-                  <div>dark</div>
+              <SheetContent  side='right' className='w-64'>
+                <nav className='flex flex-col space-y-2 mt-12 uppercase '>
+                  {navLinks.map((link) => (
+                    <Link
+                      className={`px-3 py-1.5 font-medium rounded hover:bg-accent ${
+                        pathname === link.href
+                          ? "text-chart-5 bg-accent  transition-all duration-300"
+                          : ""
+                      }`}
+                      key={link.label}
+                      href={link.href}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
                 </nav>
               </SheetContent>
             </Sheet>
@@ -138,45 +183,5 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
         </div>
       </div>
     </header>
-  );
-}
-
-function NavLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className="px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-white/20 transition"
-    >
-      {children}
-    </Link>
-  );
-}
-
-function MobileLink({
-  href,
-  children,
-  primary = false,
-}: {
-  href: string;
-  children: React.ReactNode;
-  primary?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`block px-3 py-2 rounded-md text-sm font-medium ${
-        primary
-          ? "bg-indigo-600 text-white"
-          : "text-gray-800 hover:bg-gray-100"
-      }`}
-    >
-      {children}
-    </Link>
   );
 }

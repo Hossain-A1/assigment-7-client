@@ -1,10 +1,19 @@
+import Route from "@/components/shared/Route";
+import AboutPage from "./about/page";
+import BlogsPage from "./blogs/page";
+import ContactPage from "./contact/page";
+import ProjectsPage from "./projects/page";
 
 const HomePage = () => {
   return (
     <div>
-      <h1 className="text-5xl font-medium">HomePage</h1>
+      <Route/>
+      <AboutPage />
+      <ProjectsPage />
+      <BlogsPage />
+      <ContactPage />
     </div>
-  )
-}
+  );
+};
 
-export default HomePage
+export default HomePage;

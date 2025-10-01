@@ -76,6 +76,17 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --tag-react-bg: oklch(0.9 0.15 250); /* light blue */
+  --tag-react-text: oklch(0.2 0 0);
+
+  --tag-node-bg: oklch(0.9 0.18 140); /* green */
+  --tag-node-text: oklch(0.2 0 0);
+
+  --tag-mongo-bg: oklch(0.95 0.12 180); /* teal */
+  --tag-mongo-text: oklch(0.2 0 0);
+
+  --tag-tailwind-bg: oklch(0.92 0.2 230); /* sky blue */
+  --tag-tailwind-text: oklch(0.15 0 0);
 }
 
 .dark {
@@ -110,6 +121,17 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --tag-react-bg: oklch(0.3 0.12 250);
+  --tag-react-text: oklch(0.98 0 0);
+
+  --tag-node-bg: oklch(0.3 0.15 140);
+  --tag-node-text: oklch(0.98 0 0);
+
+  --tag-mongo-bg: oklch(0.32 0.1 180);
+  --tag-mongo-text: oklch(0.98 0 0);
+
+  --tag-tailwind-bg: oklch(0.35 0.18 230);
+  --tag-tailwind-text: oklch(0.98 0 0);
 }
 
 @layer base {
