@@ -1,11 +1,17 @@
+import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
 
-const PublicLayout = ({ children }: { children: React.ReactNode }) => {
+const PublicLayout = ({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) => {
   return (
-    <div>
+    <>
       <Navbar />
-      {children}
-    </div>
+      <main className='min-h-dvh max-w-6xl mx-auto'>{children}</main>
+      <Footer />
+    </>
   );
 };
 
