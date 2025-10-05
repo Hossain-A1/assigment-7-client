@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Home, PlusCircle, LogOut, Menu, X } from "lucide-react";
+import { Home, PlusCircle, LogOut, Menu, X, List } from "lucide-react";
+import { base_url } from "@/config/env.config";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
+
+  const router = useRouter();
   useEffect(() => {
     if (!isOpen) return;
     const original = document.body.style.overflow;
@@ -15,6 +20,22 @@ export default function Sidebar() {
       document.body.style.overflow = original;
     };
   }, [isOpen]);
+
+  const logout = async () => {
+    try {
+      const res = await fetch(`${base_url}/auth/logout`, {
+        method: "POST",
+      });
+      if (res.ok) {
+        router.push("/");
+        toast.success("Logout has been successfull!");
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message || "Something went wrong!");
+      }
+    }
+  };
 
   return (
     <>
@@ -44,25 +65,42 @@ export default function Sidebar() {
           </Link>
 
           <Link
-            href='/dashboard/create-blog'
+            href='/dashboard/add-blog'
             className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 hover:text-black'
             onClick={() => setIsOpen(false)}
           >
             <PlusCircle className='h-4 w-4' />
-            Create Blog
+            Add Blog
           </Link>
           <Link
-            href='/dashboard/create-project'
+            href='/dashboard/add-project'
             className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 hover:text-black'
             onClick={() => setIsOpen(false)}
           >
             <PlusCircle className='h-4 w-4' />
-            Create Project
+            Add Project
+          </Link>
+          <Link
+            href='/dashboard/all-projects'
+            className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 hover:text-black'
+            onClick={() => setIsOpen(false)}
+          >
+            <List className='h-4 w-4' />
+            All Projects
+          </Link>
+          <Link
+            href='/dashboard/all-blogs'
+            className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 hover:text-black'
+            onClick={() => setIsOpen(false)}
+          >
+            <List className='h-4 w-4' />
+            All Blogs
           </Link>
         </nav>
 
         <div className='p-4 border-t border-gray-500'>
           <Button
+            onClick={logout}
             variant='destructive'
             className='w-full justify-start gap-2 cursor-pointer'
           >

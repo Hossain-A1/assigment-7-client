@@ -9,6 +9,7 @@ interface ProjectProps {
   project: {
     id: string;
     title: string;
+    slug: string;
     description: string;
     features: string[];
     tech: string[];
@@ -26,10 +27,10 @@ const techColorMap: Record<string, string> = {
   TailwindCSS: "bg-[var(--tag-tailwind-bg)] text-[var(--tag-tailwind-text)]",
 };
 
-const Projects: React.FC<ProjectProps> = ({ project }) => {
+const ProjectCard: React.FC<ProjectProps> = ({ project }) => {
   const router = useRouter();
   return (
-    <div onClick={() => router.push(`/projects/${project.id}`)}>
+    <div onClick={() => router.push(`/projects/${project.slug}`)}>
       <div className='relative cursor-pointer overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300 group bg-[var(--card)] text-[var(--card-foreground)]'>
         <div className='relative w-full h-64'>
           <Image
@@ -74,4 +75,4 @@ const Projects: React.FC<ProjectProps> = ({ project }) => {
   );
 };
 
-export default Projects;
+export default ProjectCard;

@@ -14,52 +14,60 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import { ModeToggle } from "../theme/ModeToggle";
-import { usePathname } from "next/navigation";
-
-type User = {
-  id: string;
-  name?: string | null;
-  email?: string;
-  avatarUrl?: string | null;
-  role?: "ADMIN" | "USER";
-};
-
-type NavbarProps = {
-  user?: User | null;
-  onLogout?: () => void;
-};
-
+import { usePathname, useRouter } from "next/navigation";
+import { useFetch } from "@/utils";
+import { UserType } from "@/types";
+import { useState } from "react";
+import { base_url } from "@/config/env.config";
+type User = UserType;
 const navLinks = [
-  {
-    label: "About",
-    href: "/about",
-  },
-  {
-    label: "Projects",
-    href: "/projects",
-  },
-  {
-    label: "Blogs",
-    href: "/blogs",
-  },
-  {
-    label: "Contact",
-    href: "/contact",
-  },
+  { label: "About", href: "/about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "Contact", href: "/contact" },
 ];
 
-export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
+export default function Navbar() {
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   const pathname = usePathname();
+  const router = useRouter();
+
+  const { data: user, isLoading, mutate } = useFetch<User>("/auth/me");
+
+  // Logout handler
+  const onLogout = async () => {
+    try {
+      const res = await fetch(`${base_url}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.ok) {
+        mutate();
+        router.push("/login");
+      }
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
+
   return (
-    <header className=' px-2 h-20  lg:px-20 mx-auto sticky top-0 z-50 bg-background backdrop-blur-md shadow-md border-b border-gray-100'>
-      <div className='mx-auto h-full  px-4 sm:px-6 lg:px-8'>
+    <header className='px-2 h-20 lg:px-20 mx-auto sticky top-0 z-50 bg-background backdrop-blur-md shadow-md border-b border-gray-100'>
+      <div className='mx-auto h-full px-4 sm:px-6 lg:px-8'>
         <div className='flex items-center justify-between h-full'>
           {/* Left: Brand */}
           <Link href='/' className='flex items-center gap-3'>
-            <div className='relative w-10 h-10 rounded-lg overflow-hidden bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md'>
+            <div className='relative w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center text-white font-bold shadow-md shadow-accent-foreground'>
               <span className='sr-only'>Logo</span>
-              <span className='text-lg'>P</span>
+              <Image
+                src='/logo.png'
+                alt='logo'
+                height={50}
+                width={50}
+                className='h-full w-full object-cover'
+              />
             </div>
+
             <div className='hidden sm:block text-foreground'>
               <h1 className='text-lg font-semibold leading-none'>
                 Moh Hossain
@@ -74,7 +82,7 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
               <Link
                 className={`px-3 py-1.5 font-medium rounded hover:bg-accent ${
                   pathname === link.href
-                    ? "text-chart-5 bg-accent  transition-all duration-300"
+                    ? "text-chart-5 bg-accent transition-all duration-300"
                     : ""
                 }`}
                 key={link.label}
@@ -89,7 +97,9 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
           <div className='flex items-center gap-2'>
             {/* Desktop Auth/Profile */}
             <div className='flex items-center gap-3'>
-              {!user ? (
+              {isLoading ? (
+                <span>Loading...</span>
+              ) : !user ? (
                 <Link href='/login'>
                   <Button className='bg-indigo-600 text-white hover:bg-indigo-700 shadow'>
                     Owner login
@@ -104,24 +114,16 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                       className='flex items-center gap-2 text-gray-700 hover:bg-gray-100'
                     >
                       <div className='w-9 h-9 rounded-full overflow-hidden bg-indigo-100 flex items-center justify-center text-sm font-medium text-indigo-600'>
-                        {user.avatarUrl ? (
+                        {user && (
                           <Image
-                            src={user.avatarUrl}
-                            alt={user.name || "avatar"}
+                            src={user.image || "/me.jpg"}
+                            alt={user.name || "avater"}
                             width={36}
                             height={36}
+                            className='h-full w-full object-cover'
                           />
-                        ) : (
-                          <span>
-                            {(user.name || user.email || "U")
-                              .charAt(0)
-                              .toUpperCase()}
-                          </span>
                         )}
                       </div>
-                      <span className='hidden sm:block text-sm font-medium'>
-                        {user.name ?? user.email}
-                      </span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align='end'>
@@ -131,13 +133,9 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                       <Link href='/dashboard'>Dashboard</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href='/profile'>Profile</Link>
+                      <Link href='/'>Profile</Link>
                     </DropdownMenuItem>
-                    {user.role === "ADMIN" && (
-                      <DropdownMenuItem asChild>
-                        <Link href='/admin'>Admin</Link>
-                      </DropdownMenuItem>
-                    )}
+
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={onLogout}>
                       Sign out
@@ -150,7 +148,7 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
             </div>
 
             {/* Mobile Menu */}
-            <Sheet>
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant='ghost'
@@ -161,17 +159,19 @@ export default function Navbar({ user = { id: "2" }, onLogout }: NavbarProps) {
                   <span className='sr-only'>Open menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent  side='right' className='w-64'>
-                <nav className='flex flex-col space-y-2 mt-12 uppercase '>
+
+              <SheetContent side='right' className='w-64'>
+                <nav className='flex flex-col space-y-2 mt-12 uppercase'>
                   {navLinks.map((link) => (
                     <Link
                       className={`px-3 py-1.5 font-medium rounded hover:bg-accent ${
                         pathname === link.href
-                          ? "text-chart-5 bg-accent  transition-all duration-300"
+                          ? "text-chart-5 bg-accent transition-all duration-300"
                           : ""
                       }`}
                       key={link.label}
                       href={link.href}
+                      onClick={() => setSheetOpen(false)} // ✅ Now it actually works
                     >
                       {link.label}
                     </Link>

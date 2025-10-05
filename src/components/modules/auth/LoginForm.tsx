@@ -1,51 +1,73 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { useForm } from "react-hook-form";
 import {
   Form,
-  FormControl,
   FormField,
   FormItem,
   FormLabel,
+  FormControl,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { signIn } from "@/action/login";
+import { Button } from "@/components/ui/button";
+import { signIn } from "@/action/auth/login";
+import { loginSchema } from "@/validation/auth/login.validation";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { base_url } from "@/config/env.config";
 
-// Zod schema
-const loginSchema = z.object({
-  email: z.string().email({ message: "Invalid email address" }),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters" }),
-});
+type LoginFormValues = z.infer<typeof loginSchema>;
 
-export type LoginFormValues = z.infer<typeof loginSchema>;
-
-export const LoginForm = () => {
+const LoginForm = () => {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
+    mode: "onSubmit",
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
-    await signIn(data);
-  };
+  const router = useRouter();
+  // // Wrap server action inside RHF validation
+  // const onSubmit = async (data: LoginFormValues) => {
+  //   try {
+  //     await signIn(data);
+  //     toast.success("Login has been successfull!");
+  //   } catch (err: any) {
+  //     console.error("Login failed:", err);
+  //   }
+  // };
+
+  async function signIn(formData: any) {
+    try {
+      const res = await fetch(`${base_url}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+        credentials: "include",
+      });
+      const data = await res.json();
+
+      if (data?.name) {
+        toast.success("Login has been successfull!");
+        router.push("/dashboard");
+      } else {
+        toast.error(data?.message);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(error.message);
+      }
+    }
+  }
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className={cn("flex flex-col gap-6")}
+        onSubmit={form.handleSubmit(signIn)}
+        className='flex flex-col gap-6'
       >
         <h1 className='text-2xl text-center mb-4 font-bold'>
           Login to your account
@@ -59,7 +81,7 @@ export const LoginForm = () => {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder='m@example.com' type='email' {...field} />
+                  <Input type='email' placeholder='m@example.com' {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

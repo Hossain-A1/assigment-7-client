@@ -20,13 +20,13 @@ const AboutMe = () => {
             alt='Profile'
             width={280}
             height={280}
-            className='rounded-2xl shadow-lg object-cover'
+            className='rounded-2xl max-lg:h-full max-lg:w-full shadow-lg object-cover'
           />
           <div className='flex gap-4 mt-4'>
             {/* Download CV Button */}
             <Link
               href={resume as string}
-              target="_blank"
+              target='_blank'
               className='px-6 py-3 rounded-full bg-secondary text-secondary-foreground font-semibold shadow-md hover:opacity-90 transition'
             >
               Download CV
@@ -81,7 +81,6 @@ const AboutMe = () => {
             <span className='font-medium'>Docker</span>, enabling me to build
             robust backends, manage databases efficiently, and containerize
             applications for smoother deployment.
- 
           </p>
 
           <div className='flex flex-wrap gap-4'>
