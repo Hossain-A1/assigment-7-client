@@ -5,10 +5,10 @@ import { base_url } from "@/config/env.config";
 export const generateMetadata = async ({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) => {
-  const { id } = await params;
-  const res = await fetch(`${base_url}/projects/${id}`);
+  const { slug } = await params;
+  const res = await fetch(`${base_url}/projects/${slug}`);
 
   const project = await res.json();
 
@@ -21,10 +21,10 @@ export const generateMetadata = async ({
 const ProjectDetailsPage = async ({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) => {
-  const { id } = await params;
-  const res = await fetch(`${base_url}/projects/${id}`);
+  const { slug } = await params;
+  const res = await fetch(`${base_url}/projects/${slug}`);
 
   const project = await res.json();
 
